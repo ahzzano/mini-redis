@@ -21,10 +21,10 @@ public class RedisServerIntegrationTests {
             var out = new PrintWriter(socket.getOutputStream(), true); // true = autoflush
             var in = new BufferedReader(new  InputStreamReader(socket.getInputStream()));
 
-            out.print("hello\r\n");
+            out.print("PING\r\n");
             out.flush();
 
-            assertEquals("Processed: hello", in.readLine());
+            assertEquals("PONG", in.readLine());
 
         } catch (Exception e) {
             throw e;

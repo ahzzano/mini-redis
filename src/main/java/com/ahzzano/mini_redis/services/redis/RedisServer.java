@@ -17,11 +17,6 @@ public class RedisServer {
     }
 
     public String processRequest(String input) {
-        // Integration test
-        if(input.equals("hello")) {
-            return String.format("Processed: %s", input);
-        }
-
         Optional<RedisRequest> rawRequest = RedisServer.parseRequest(input);
 
         if(rawRequest.isEmpty()) {
@@ -33,7 +28,7 @@ public class RedisServer {
         return commands.processRequest(request.command(), request.args());
     }
 
-    public static Optional<RedisRequest> parseRequest(String input) {
+    private static Optional<RedisRequest> parseRequest(String input) {
         if(input == null || input.isBlank()) {
             return Optional.empty();
         }
