@@ -65,4 +65,25 @@ public class RedisServerIntegrationTests {
         }
     }
 
+    @Test
+    void deleteKey() throws Exception {
+        try(Socket socket = new Socket("localhost", 6732)) {
+            socket.setSoTimeout(1000);
+            var out = new PrintWriter(socket.getOutputStream(), true);
+            var in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+            out.print("SET delme 1\r\n");
+            out.flush();
+            assertEquals("+OK", in.readLine());
+
+            out.print("DEL delme missing\r\n");
+            out.flush();
+            assertEquals(":1", in.readLine());
+
+            out.print("GET delme\r\n");
+            out.flush();
+            assertEquals("-ERR key not found", in.readLine());
+        }
+    }
+
 }

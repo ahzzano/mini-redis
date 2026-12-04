@@ -6,6 +6,7 @@ public enum RedisCommand {
     ECHO,
     SET,
     GET,
+    DEL,
     PING;
 
     public static Optional<RedisCommand> fromString(String value) {

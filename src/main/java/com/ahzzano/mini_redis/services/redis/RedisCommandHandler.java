@@ -25,6 +25,7 @@ public class RedisCommandHandler {
         handlers.put(RedisCommand.ECHO, args -> String.join(" ", args));
         handlers.put(RedisCommand.SET, args -> this.setKey(args));
         handlers.put(RedisCommand.GET, args -> this.getKey(args));
+        handlers.put(RedisCommand.DEL, args -> this.deleteKey(args));
     }
 
     private String setKey(List<String> args) {
@@ -53,6 +54,16 @@ public class RedisCommandHandler {
 
         return "-ERR key not found";
 
+    }
+
+    private String deleteKey(List<String> args) {
+        if (args.isEmpty() || args.getFirst().isBlank()) {
+            return "-ERR not enough args";
+        }
+
+        // Redis DEL replies with the number of keys actually removed
+        long deleted = args.stream().filter(this.store::delete).count();
+        return ":" + deleted;
     }
 
     public String processRequest(RedisCommand command, List<String>args) {
