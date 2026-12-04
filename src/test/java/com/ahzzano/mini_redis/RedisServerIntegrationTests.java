@@ -14,8 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 public class RedisServerIntegrationTests {
 
     @Test
-    void echoesRequest() throws Exception {
-
+    void pingTest() throws Exception {
         try(Socket socket = new Socket("localhost", 6732)) {
             socket.setSoTimeout(1000);
             var out = new PrintWriter(socket.getOutputStream(), true); // true = autoflush
@@ -26,10 +25,44 @@ public class RedisServerIntegrationTests {
 
             assertEquals("PONG", in.readLine());
 
-        } catch (Exception e) {
-            throw e;
         }
 
+    }
+
+    @Test
+    void echoTest() throws Exception {
+        try(Socket socket = new Socket("localhost", 6732)) {
+            socket.setSoTimeout(1000);
+            var out = new PrintWriter(socket.getOutputStream(), true); // true = autoflush
+            var in = new BufferedReader(new  InputStreamReader(socket.getInputStream()));
+
+            out.print("ECHO love me baby\r\n");
+            out.flush();
+
+            assertEquals("love me baby", in.readLine());
+
+        }
+
+    }
+
+    @Test
+    void basicKVStore() throws Exception {
+        try(Socket socket = new Socket("localhost", 6732)) {
+            socket.setSoTimeout(1000);
+            var out = new PrintWriter(socket.getOutputStream(), true); // true = autoflush
+            var in = new BufferedReader(new  InputStreamReader(socket.getInputStream()));
+
+            out.print("SET waifu Talia Yang\r\n");
+            out.flush();
+
+            assertEquals("+OK", in.readLine());
+
+            out.print("GET waifu\r\n");
+            out.flush();;
+
+            assertEquals("Talia Yang", in.readLine());
+
+        }
     }
 
 }

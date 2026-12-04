@@ -3,6 +3,7 @@ package com.ahzzano.mini_redis.services.redis;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
@@ -14,14 +15,49 @@ interface CommandHandler {
 @Component
 public class RedisCommandHandler {
     private final Map<RedisCommand, CommandHandler> handlers = new HashMap<>();
+    private KeyValueStore store;
 
-    public RedisCommandHandler() {
+
+    public RedisCommandHandler(KeyValueStore store) {
+        this.store = store;
+
         handlers.put(RedisCommand.PING, args -> "PONG");
+        handlers.put(RedisCommand.ECHO, args -> String.join(" ", args));
+        handlers.put(RedisCommand.SET, args -> this.setKey(args));
+        handlers.put(RedisCommand.GET, args -> this.getKey(args));
+    }
+
+    private String setKey(List<String> args) {
+        if (args.size() < 2) {
+            return "-ERR not enough args";
+        }
+
+        String key = args.getFirst();
+        String value = String.join(" ", args.subList(1, args.size()));
+
+        this.store.set(key, value);
+        return "+OK";
+    }
+
+    private String getKey(List<String> args) {
+        if(args.size() < 1) {
+            return "-ERR not enough args";
+        }
+
+        String key = args.getFirst();
+        Optional<String> value = this.store.get(key);
+
+        if(value.isPresent()) {
+            return value.get();
+        }
+
+        return "-ERR key not found";
+
     }
 
     public String processRequest(RedisCommand command, List<String>args) {
         if (!handlers.containsKey(command)) {
-            return "Error: command not implemented";
+            return "-ERR command not implemented";
         }
 
         CommandHandler handler = handlers.get(command);
