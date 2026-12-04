@@ -11,7 +11,7 @@ import org.springframework.integration.ip.dsl.Tcp;
 public class RedisServerConfig {
     @Bean
     public  IntegrationFlow tcpServerFlow(RedisServer server) {
-        return IntegrationFlow.from(Tcp.inboundGateway(Tcp.nioServer(6732)))
+        return IntegrationFlow.from(Tcp.inboundGateway(Tcp.nioServer(6732).backlog(1024)))
         .transform(bytes -> new String((byte[] ) bytes))
         .handle(server)
         .get();
